@@ -18,7 +18,7 @@ export async function POST(req: Request) {
     const passwordHash = await hash(password, 10);
     await prisma.user.create({ data: { email, name, passwordHash } });
     return NextResponse.json({ ok: true });
-  } catch (e) {
+  } catch {
     return NextResponse.json({ error: "Server error" }, { status: 500 });
   }
 }

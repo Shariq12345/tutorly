@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { MessageBubble } from "./message-bubble";
 import { ChatInput } from "./chat-input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { cn } from "@/lib/utils";
+import { useAnalytics, AnalyticsEvents } from "@/hooks/use-analytics";
 
 interface ChatMessage {
   id: string;
@@ -29,6 +29,8 @@ export function ChatPanel({
   const [hasInitialized, setHasInitialized] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
+  const { track } = useAnalytics();
+  const sessionStartTime = useRef<number>(Date.now());
 
   const send = useCallback(
     async (content: string) => {
@@ -38,6 +40,12 @@ export function ChatPanel({
         content,
       };
       setMessages((m) => [...m, userMsg]);
+
+      // Track message sent
+      track(AnalyticsEvents.MESSAGE_SENT, {
+        isQuestion: content.includes("?"),
+        messageLength: content.length,
+      });
 
       const placeholder: ChatMessage = {
         id: crypto.randomUUID(),
@@ -76,7 +84,7 @@ export function ChatPanel({
             )
           );
         }
-      } catch (e: any) {
+      } catch (e: unknown) {
         if (controller.signal.aborted) {
           setMessages((msgs) =>
             msgs.map((m) =>
@@ -86,10 +94,11 @@ export function ChatPanel({
             )
           );
         } else {
+          const errorMessage = e instanceof Error ? e.message : "Unknown";
           setMessages((msgs) =>
             msgs.map((m) =>
               m.id === placeholder.id
-                ? { ...m, content: "Error: " + (e?.message || "Unknown") }
+                ? { ...m, content: "Error: " + errorMessage }
                 : m
             )
           );
@@ -98,7 +107,7 @@ export function ChatPanel({
         setStreamingId(null);
       }
     },
-    [messages, conversationId]
+    [messages, conversationId, track]
   );
 
   const stop = () => {
@@ -117,7 +126,10 @@ export function ChatPanel({
       );
       setMessages(formattedMessages);
       setHasInitialized(true);
-    } else if (!loading) {
+    } else if (!loading && conversationId) {
+      // Track conversation started for new conversations
+      track(AnalyticsEvents.CONVERSATION_STARTED);
+
       setMessages([
         {
           id: crypto.randomUUID(),
@@ -127,7 +139,7 @@ export function ChatPanel({
       ]);
       setHasInitialized(true);
     }
-  }, [initialMessages, loading]);
+  }, [initialMessages, loading, conversationId, track]);
 
   // Handle initial message from welcome screen
   useEffect(() => {
@@ -145,6 +157,21 @@ export function ChatPanel({
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
+
+  // Track session completion on unmount
+  useEffect(() => {
+    const startTime = sessionStartTime.current;
+    return () => {
+      const sessionDuration = Math.floor((Date.now() - startTime) / 1000);
+      if (sessionDuration > 30) {
+        // Only track sessions longer than 30 seconds
+        track(AnalyticsEvents.SESSION_COMPLETED, {
+          duration: sessionDuration,
+          messageCount: messages.filter((m) => m.role === "user").length,
+        });
+      }
+    };
+  }, [track, messages]);
 
   return (
     <div className="flex h-full w-full flex-col">

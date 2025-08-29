@@ -18,6 +18,8 @@ model User {
   accounts      Account[]
   sessions      Session[]
   conversations Conversation[]
+  profile       UserProfile?
+  analytics     LearningAnalytics?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 }
@@ -82,4 +84,112 @@ model Message {
 enum MessageRole {
   USER
   ASSISTANT
+}
+
+model UserProfile {
+  id                String           @id @default(cuid())
+  userId            String           @unique
+  user              User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Learning Preferences
+  learningStyle     LearningStyle    @default(BALANCED)
+  difficultyLevel   DifficultyLevel  @default(INTERMEDIATE)
+  pacePreference    PacePreference   @default(MODERATE)
+  
+  // Subject Interests (JSON array of strings)
+  subjectInterests  String[]         @default([])
+  learningGoals     String[]         @default([])
+  
+  // Communication Preferences  
+  explanationStyle  ExplanationStyle @default(DETAILED)
+  feedbackStyle     FeedbackStyle    @default(ENCOURAGING)
+  languageLevel     LanguageLevel    @default(INTERMEDIATE)
+  
+  // Personal Preferences
+  timeZone          String?
+  studySchedule     String[]         @default([]) // Days of week
+  sessionLength     Int              @default(30) // Minutes
+  
+  // Completion Status
+  isOnboardingComplete Boolean       @default(false)
+  
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+}
+
+model LearningAnalytics {
+  id                    String    @id @default(cuid())
+  userId                String    @unique
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Usage Statistics
+  totalConversations    Int       @default(0)
+  totalMessages         Int       @default(0)
+  totalStudyTime        Int       @default(0) // Minutes
+  streakDays            Int       @default(0)
+  lastActiveDate        DateTime?
+  
+  // Performance Metrics
+  averageSessionLength  Float     @default(0) // Minutes
+  topSubjects           String[]  @default([])
+  completedTopics       String[]  @default([])
+  strugglingAreas       String[]  @default([])
+  
+  // Progress Tracking
+  skillLevels           Json      @default("{}")  // Subject -> Level mapping
+  achievedGoals         String[]  @default([])
+  weaknessPatterns      String[]  @default([])
+  strengthPatterns      String[]  @default([])
+  
+  // Engagement Metrics
+  questionsAsked        Int       @default(0)
+  conceptsLearned       Int       @default(0)
+  problemsSolved        Int       @default(0)
+  helpRequestCount      Int       @default(0)
+  
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+}
+
+// Enums for personalization
+enum LearningStyle {
+  VISUAL      // Prefers diagrams, charts, visual aids
+  AUDITORY    // Prefers explanations, discussions
+  KINESTHETIC // Prefers hands-on, practical examples
+  READING     // Prefers text-based learning
+  BALANCED    // Mix of all styles
+}
+
+enum DifficultyLevel {
+  BEGINNER
+  INTERMEDIATE  
+  ADVANCED
+  EXPERT
+}
+
+enum PacePreference {
+  SLOW        // Take time to understand deeply
+  MODERATE    // Balanced pacing
+  FAST        // Quick learner, move fast
+}
+
+enum ExplanationStyle {
+  CONCISE     // Brief, to-the-point explanations
+  DETAILED    // Thorough, comprehensive explanations  
+  STEP_BY_STEP // Methodical, step-by-step approach
+  EXAMPLE_HEAVY // Lots of examples and analogies
+}
+
+enum FeedbackStyle {
+  DIRECT      // Straightforward feedback
+  ENCOURAGING // Positive, motivational feedback
+  ANALYTICAL  // Data-driven, analytical feedback
+  SOCRATIC    // Question-based, guiding feedback
+}
+
+enum LanguageLevel {
+  SIMPLE      // Simple, easy language
+  INTERMEDIATE // Standard explanations
+  TECHNICAL   // Technical, precise language
+  ACADEMIC    // Formal, academic language
 }

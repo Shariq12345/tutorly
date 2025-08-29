@@ -45,6 +45,85 @@ export async function POST(req: Request) {
       }
     }
 
+    // Fetch user profile and analytics for personalization
+    const [userProfile, userAnalytics] = await Promise.all([
+      prisma.userProfile.findUnique({
+        where: { userId: session.user.id },
+      }),
+      prisma.learningAnalytics.findUnique({
+        where: { userId: session.user.id },
+      }),
+    ]);
+
+    // Create personalized system message
+    let personalizedSystemMessage = "";
+
+    if (userProfile) {
+      personalizedSystemMessage = `You are an AI tutor specialized in helping this student learn effectively. Here's what you know about the student:
+
+LEARNING PROFILE:
+- Learning Style: ${userProfile.learningStyle}
+- Difficulty Level: ${userProfile.difficultyLevel}
+- Pace Preference: ${userProfile.pacePreference}
+- Subject Interests: ${
+        userProfile.subjectInterests.join(", ") || "None specified"
+      }
+- Learning Goals: ${userProfile.learningGoals.join(", ") || "None specified"}
+- Explanation Style: ${userProfile.explanationStyle}
+- Feedback Style: ${userProfile.feedbackStyle}
+- Language Level: ${userProfile.languageLevel}
+- Study Schedule: ${userProfile.studySchedule.join(", ") || "Flexible"}
+- Preferred Session Length: ${userProfile.sessionLength} minutes`;
+
+      if (userAnalytics) {
+        personalizedSystemMessage += `
+
+LEARNING ANALYTICS:
+- Total Study Time: ${Math.round(userAnalytics.totalStudyTime / 60)} hours
+- Concepts Learned: ${userAnalytics.conceptsLearned}
+- Current Streak: ${userAnalytics.streakDays} days
+- Strong Subjects: ${
+          userAnalytics.topSubjects.join(", ") || "None identified yet"
+        }
+- Areas for Improvement: ${
+          userAnalytics.strugglingAreas.join(", ") || "None identified yet"
+        }
+- Recent Achievements: ${userAnalytics.achievedGoals.join(", ") || "None yet"}`;
+      }
+
+      personalizedSystemMessage += `
+
+TUTORING INSTRUCTIONS:
+1. Adapt your teaching style to match their learning preference (${
+        userProfile.learningStyle
+      })
+2. Use ${userProfile.explanationStyle} explanations and ${
+        userProfile.feedbackStyle
+      } feedback
+3. Adjust difficulty to ${userProfile.difficultyLevel} level and pace to ${
+        userProfile.pacePreference
+      }
+4. Focus on their goals: ${
+        userProfile.learningGoals.join(", ") || "general learning"
+      }
+5. Consider their ${userProfile.sessionLength}-minute session preference
+6. Build on their strong subjects and provide extra support for struggling areas
+7. Celebrate their achievements and encourage their ${
+        userAnalytics?.streakDays || 0
+      }-day learning streak
+8. Adapt to their ${userProfile.languageLevel} language level
+
+Always be encouraging, patient, and adaptive to their needs. Make learning engaging and relevant to their interests and goals.`;
+    } else {
+      personalizedSystemMessage = `You are an AI tutor. Be helpful, encouraging, and adaptive to the student's needs. Ask about their learning preferences and goals to provide better assistance.`;
+    }
+
+    // Inject personalized system message at the beginning
+    const enhancedMessages = [
+      { role: "system" as const, content: personalizedSystemMessage },
+      ...messages.filter((m) => m.role !== "system"), // Remove any existing system messages
+    ];
+
     const upstream = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -53,7 +132,7 @@ export async function POST(req: Request) {
       },
       body: JSON.stringify({
         model,
-        messages,
+        messages: enhancedMessages,
         temperature,
         stream: true,
       }),
@@ -194,7 +273,7 @@ export async function POST(req: Request) {
                     assistantMessage += token;
                     controller.enqueue(encoder.encode(token));
                   }
-                } catch (e) {
+                } catch {
                   // swallow json parse error
                 }
               }
@@ -214,7 +293,8 @@ export async function POST(req: Request) {
         "Cache-Control": "no-cache, no-transform",
       },
     });
-  } catch (e: any) {
-    return new Response(e?.message || "Unknown error", { status: 500 });
+  } catch (e: unknown) {
+    const errorMessage = e instanceof Error ? e.message : "Unknown error";
+    return new Response(errorMessage, { status: 500 });
   }
 }

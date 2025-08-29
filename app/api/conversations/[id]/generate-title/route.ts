@@ -118,7 +118,7 @@ export async function POST(
       });
 
       return NextResponse.json({ title: generatedTitle.substring(0, 50) });
-    } catch (error) {
+    } catch {
       // Fallback: generate title from first few words
       const title = firstUserMessage.content
         .split(" ")

@@ -53,7 +53,7 @@ export const authOptions: AuthOptions = {
     signIn: "/signin",
   },
   callbacks: {
-    async signIn({ user, account, profile }) {
+    async signIn() {
       return true;
     },
     async redirect({ url, baseUrl }) {
@@ -81,7 +81,7 @@ export const authOptions: AuthOptions = {
     async session({ session, token }) {
       // Send properties to the client
       if (token && session.user) {
-        (session.user as any).id = token.id;
+        (session.user as { id?: string }).id = token.id as string;
       }
       return session;
     },

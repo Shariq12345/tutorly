@@ -5,8 +5,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ChatPanel } from "@/components/chat/chat-panel";
 import { ChatSidebar } from "@/components/chat/chat-sidebar";
 import { WelcomeScreen } from "@/components/chat/welcome-screen";
-import { TopBarSignOut } from "@/components/auth/topbar-signout";
-import { ModeToggle } from "@/components/mode-toggle";
 
 interface Message {
   role: "user" | "assistant";
@@ -42,6 +40,7 @@ export default function ChatPage() {
       setCurrentConversationId(conversationId);
       loadConversation(conversationId, initialMessage);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
 
   const loadConversation = async (
@@ -129,7 +128,7 @@ export default function ChatPage() {
   };
 
   return (
-    <div className="flex h-screen bg-background">
+    <div className="flex h-[calc(100vh-4rem)] bg-background">
       {/* Sidebar */}
       <ChatSidebar
         currentConversationId={currentConversationId}
@@ -140,17 +139,6 @@ export default function ChatPage() {
 
       {/* Main Chat Area */}
       <div className="flex-1 flex flex-col">
-        {/* Top Bar */}
-        <div className="flex items-center justify-between p-4 border-b bg-card">
-          <div className="flex items-center gap-4">
-            <h1 className="text-lg font-semibold">Tutorly AI</h1>
-          </div>
-          <div className="flex items-center gap-2">
-            <ModeToggle />
-            <TopBarSignOut />
-          </div>
-        </div>
-
         {/* Chat Panel */}
         <div className="flex-1 bg-gradient-to-br from-background via-background to-muted/50 dark:from-background dark:via-background dark:to-muted/30">
           {currentConversationId ? (
