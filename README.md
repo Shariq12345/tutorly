@@ -1,36 +1,135 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Tutorly: AI-Powered Personalized Tutor
+
+Tutorly is an AI-powered personalized tutor application built with Next.js, Tailwind CSS, ShadCN components, and the OpenAI API. It provides an interactive and tailored learning experience for users.
+
+## Features
+
+- **AI-Powered Tutoring**: Leverages OpenAI API to provide personalized tutoring.
+- **Interactive Chat Interface**: Users can interact with the AI tutor in real-time.
+- **User Authentication**: Secure sign-up and login functionality.
+- **Progress Tracking**: Tracks user progress and provides insights.
+- **Responsive Design**: Modern UI built with ShadCN components and styled using Tailwind CSS.
+
+## Tech Stack
+
+- **Framework**: Next.js
+- **Styling**: Tailwind CSS
+- **UI Components**: ShadCN
+- **AI Integration**: OpenAI API
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- Node.js (v16 or higher)
+- pnpm (or npm/yarn)
+- OpenAI API Key
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Installation
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Clone the repository:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+   ```bash
+   git clone https://github.com/your-username/tutorly.git
+   cd tutorly
+   ```
 
-## Learn More
+2. Install dependencies:
 
-To learn more about Next.js, take a look at the following resources:
+   ```bash
+   pnpm install
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+3. Create a `.env.local` file in the root directory and add your OpenAI API key:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+   ```env
+   OPENAI_API_KEY=your_openai_api_key
+   ```
 
-## Deploy on Vercel
+4. Run the development server:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+   ```bash
+   pnpm dev
+   ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+5. Open [http://localhost:3000](http://localhost:3000) in your browser to view the application.
+
+## Project Structure
+
+- `app/`: Contains the main application files.
+- `components/`: Reusable UI components.
+- `hooks/`: Custom React hooks.
+- `lib/`: Utility functions.
+- `public/`: Static assets.
+
+## Deployment
+
+1. Build the application:
+
+   ```bash
+   pnpm build
+   ```
+
+2. Start the production server:
+
+   ```bash
+   pnpm start
+   ```
+
+3. Deploy to platforms like Vercel for seamless hosting.
+
+## Contributing
+
+Contributions are welcome! Feel free to open issues or submit pull requests.
+
+## License
+
+This project is licensed under the MIT License. See the `LICENSE` file for details.
+
+---
+
+## Development Roadmap
+
+### Phase 1: Initial Setup and Core Features
+
+- **Week 1-2**: Project setup and environment configuration.
+  - Set up Next.js, Tailwind CSS, and ShadCN components.
+  - Configure OpenAI API integration.
+- **Week 3**: Build the interactive chat interface.
+  - Create a chat UI using ShadCN components.
+  - Implement API routes for OpenAI communication.
+- **Week 4**: Implement user authentication.
+  - Add sign-up, login, and session management.
+
+### Phase 2: Personalization and Progress Tracking
+
+- **Week 5-6**: Develop personalization features.
+  - Allow users to set preferences (e.g., subjects, difficulty levels).
+  - Tailor AI responses based on user data.
+- **Week 7**: Implement progress tracking.
+  - Store user progress in a database.
+  - Display progress insights in the UI.
+
+### Phase 3: Testing and Deployment
+
+- **Week 8**: Conduct thorough testing.
+  - Unit tests for components and API routes.
+  - End-to-end testing for user flows.
+- **Week 9**: Optimize performance and fix bugs.
+- **Week 10**: Deploy the application.
+  - Use Vercel for hosting.
+  - Ensure environment variables are configured for production.
+
+### Phase 4: Future Enhancements
+
+- Add multimedia support (e.g., videos, images).
+- Include quizzes or exercises for practice.
+- Implement advanced analytics for user progress.
+
+---
+
+This roadmap provides a structured approach to building Tutorly. Adjust timelines as needed based on team size and resources.
+
+---
+
+Happy Learning! 🚀
